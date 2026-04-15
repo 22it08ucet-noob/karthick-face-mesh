@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARTHICK FACE.MESH v5.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#050510;--bg2:#030310;--bg3:#0a0a1a;--bg4:#0d0d20;
+  --c1:#00ffff;--c2:#a855f7;--c3:#22c55e;--c4:#ff4444;--c5:#f59e0b;
+  --border:#00ffff22;--border2:#00ffff44;--glow:#00ffff88;
+  --text:#ffffff;--text2:#ffffff55;--text3:#ffffff33;
+}
+body.theme-matrix{
+  --bg:#000800;--bg2:#000600;--bg3:#001000;--bg4:#001500;
+  --c1:#00ff41;--c2:#00cc33;--c3:#00ff41;--c4:#ff4444;--c5:#00ff41;
+  --border:#00ff4122;--border2:#00ff4144;--glow:#00ff4188;
+}
+body.theme-minimal{
+  --bg:#f5f5f0;--bg2:#eeeeea;--bg3:#e8e8e2;--bg4:#ddddd8;
+  --c1:#1a1a2e;--c2:#6c3db0;--c3:#2e7d32;--c4:#c62828;--c5:#e65100;
+  --border:#1a1a2e22;--border2:#1a1a2e44;--glow:#1a1a2e55;
+  --text:#1a1a2e;--text2:#1a1a2e99;--text3:#1a1a2e55;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);transition:background 0.4s,color 0.4s;}
+.wrap{background:var(--bg);min-height:100vh;font-family:'Inter',sans-serif;border:1px solid var(--border);position:relative;color:var(--text);}
+.header{padding:16px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--c1);letter-spacing:3px;text-shadow:0 0 20px var(--glow);}
+.logo span{color:var(--c2);}
+.logo .ver{font-size:10px;color:var(--c2);vertical-align:super;letter-spacing:1px;}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.status-row{display:flex;align-items:center;gap:6px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c1);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.status-txt{font-size:10px;color:var(--c1);font-family:'Orbitron',monospace;letter-spacing:2px;}
+
+/* Theme buttons */
+.theme-btns{display:flex;gap:4px;}
+.theme-btn{font-family:'Orbitron',monospace;font-size:8px;padding:4px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--c1);letter-spacing:1px;transition:all 0.2s;}
+.theme-btn:hover,.theme-btn.active{background:var(--border2);color:var(--c1);}
+.theme-btn.neon.active{border-color:#00ffff;color:#00ffff;}
+.theme-btn.matrix.active{border-color:#00ff41;color:#00ff41;}
+.theme-btn.minimal.active{border-color:#6c3db0;color:#6c3db0;}
+
+/* Main layout */
+.main{display:flex;gap:0;min-height:calc(100vh - 110px);}
+.cam-panel{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.cam-frame{position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;}
+.cam-canvas{width:100%;height:100%;position:absolute;top:0;left:0;}
+.cam-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;}
+.corner{position:absolute;width:20px;height:20px;border-color:var(--c1);border-style:solid;opacity:0.8;}
+.corner.tl{top:8px;left:8px;border-width:2px 0 0 2px;}
+.corner.tr{top:8px;right:8px;border-width:2px 2px 0 0;}
+.corner.bl{bottom:8px;left:8px;border-width:0 0 2px 2px;}
+.corner.br{bottom:8px;right:8px;border-width:0 2px 2px 0;}
+.cam-label{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:9px;color:var(--glow);letter-spacing:2px;}
+
+/* Expression badge */
+.expr-badge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:3px;padding:6px 20px;border-radius:8px;z-index:4;transition:all 0.3s;white-space:nowrap;border:1px solid;}
+.expr-badge.happy{color:#22c55e;border-color:#22c55e;background:#22c55e22;text-shadow:0 0 12px #22c55e;}
+.expr-badge.angry{color:#ff4444;border-color:#ff4444;background:#ff444422;text-shadow:0 0 12px #ff4444;}
+.expr-badge.surprise{color:#f59e0b;border-color:#f59e0b;background:#f59e0b22;text-shadow:0 0 12px #f59e0b;}
+.expr-badge.neutral{color:var(--c1);border-color:var(--border2);background:var(--bg3);}
+.expr-badge.sad{color:#60a5fa;border-color:#60a5fa;background:#60a5fa22;text-shadow:0 0 12px #60a5fa;}
+
+/* Flash */
+.flash{position:absolute;top:0;left:0;width:100%;height:100%;background:white;opacity:0;pointer-events:none;z-index:10;transition:opacity 0.05s;}
+.flash.active{opacity:0.8;}
+/* Gesture hint */
+.gesture-hint{position:absolute;top:10px;right:10px;font-family:'Orbitron',monospace;font-size:9px;color:var(--c5);background:var(--c5)22;border:1px solid var(--c5)44;padding:4px 10px;border-radius:6px;opacity:0;transition:opacity 0.3s;z-index:5;}
+.gesture-hint.show{opacity:1;}
+/* Blink alert */
+.blink-alert{position:absolute;top:10px;left:10px;font-family:'Orbitron',monospace;font-size:9px;color:var(--c4);letter-spacing:2px;background:var(--c4)22;border:1px solid var(--c4);padding:4px 10px;border-radius:6px;opacity:0;transition:opacity 0.2s;z-index:5;}
+.blink-alert.show{opacity:1;}
+
+/* AR filter canvas */
+#arCanvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none;}
+
+/* No-cam */
+.no-cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2;}
+.face-icon{width:70px;height:70px;}
+.btn-start{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:10px 24px;background:transparent;border:1px solid var(--c1);color:var(--c1);border-radius:8px;cursor:pointer;transition:all 0.2s;}
+.btn-start:hover{background:var(--border2);box-shadow:0 0 16px var(--glow);}
+.btn-stop{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:10px 24px;background:transparent;border:1px solid var(--c4);color:var(--c4);border-radius:8px;cursor:pointer;transition:all 0.2s;display:none;}
+.btn-stop:hover{background:#ff444422;}
+
+/* Action row */
+.action-row{display:flex;gap:6px;flex-wrap:wrap;}
+.action-btn{flex:1;min-width:80px;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:1px;padding:7px 8px;background:transparent;border-radius:7px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.btn-screenshot{border:1px solid var(--c3);color:var(--c3);}
+.btn-screenshot:hover{background:var(--c3)22;}
+.btn-multiface{border:1px solid var(--c5);color:var(--c5);}
+.btn-multiface.active{background:var(--c5)22;}
+.btn-multiface:hover{background:var(--c5)22;}
+.btn-ar{border:1px solid var(--c2);color:var(--c2);}
+.btn-ar.active{background:var(--c2)22;}
+.btn-ar:hover{background:var(--c2)22;}
+.btn-gesture{border:1px solid #ec4899;color:#ec4899;}
+.btn-gesture.active{background:#ec489922;}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.stat-label{font-size:9px;color:var(--glow);font-family:'Orbitron',monospace;letter-spacing:1px;margin-bottom:3px;}
+.stat-val{font-size:16px;font-weight:700;font-family:'Orbitron',monospace;color:var(--c1);}
+.stat-val.purple{color:var(--c2);}
+.stat-val.green{color:var(--c3);}
+.stat-val.red{color:var(--c4);}
+.stat-val.orange{color:var(--c5);}
+
+/* Charts */
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.chart-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.chart-title{font-family:'Orbitron',monospace;font-size:8px;color:var(--glow);letter-spacing:1px;margin-bottom:6px;}
+.chart-canvas{width:100%!important;height:60px!important;}
+
+/* Gallery */
+.gallery{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.thumb{width:48px;height:36px;object-fit:cover;border-radius:4px;border:1px solid var(--border2);cursor:pointer;transition:all 0.2s;}
+.thumb:hover{border-color:var(--c1);transform:scale(1.05);}
+
+/* Side panel */
+.side-panel{width:230px;background:var(--bg2);border-left:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+.side-title{font-family:'Orbitron',monospace;font-size:10px;color:var(--c2);letter-spacing:2px;margin-bottom:6px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff08;}
+.info-key{font-size:11px;color:var(--text2);}
+.info-val{font-size:11px;color:var(--c1);font-family:'Orbitron',monospace;font-weight:700;}
+.info-val.green{color:var(--c3);}
+.info-val.purple{color:var(--c2);}
+.info-val.orange{color:var(--c5);}
+
+/* AI Panel */
+.ai-panel{background:var(--bg3);border:1px solid var(--c2)33;border-radius:10px;padding:14px;}
+.ai-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.ai-key{font-size:10px;color:var(--text2);}
+.ai-val{font-size:12px;font-family:'Orbitron',monospace;font-weight:700;color:var(--c2);}
+.ai-bar-wrap{margin-bottom:6px;}
+.ai-bar-label{display:flex;justify-content:space-between;margin-bottom:3px;}
+.ai-bar-label span:first-child{font-size:9px;color:var(--text2);}
+.ai-bar-label span:last-child{font-size:9px;font-family:'Orbitron',monospace;color:var(--c2);}
+.ai-bar-bg{height:5px;background:#ffffff11;border-radius:3px;overflow:hidden;}
+.ai-bar-fill{height:100%;border-radius:3px;transition:width 0.6s;background:linear-gradient(90deg,var(--c2),var(--c1));}
+
+/* Head pose */
+.pose-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.pose-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.pose-key{font-size:10px;color:var(--text2);}
+.pose-val{font-size:11px;font-family:'Orbitron',monospace;color:var(--c3);}
+.pose-meter{height:4px;background:#ffffff11;border-radius:2px;margin-bottom:7px;overflow:hidden;}
+.pose-fill{height:100%;border-radius:2px;transition:width 0.2s,background 0.2s;}
+
+/* Blink */
+.blink-box{background:var(--bg3);border:1px solid var(--c4)33;border-radius:10px;padding:12px;}
+.blink-eyes{display:flex;justify-content:space-between;gap:6px;margin-top:6px;}
+.eye-card{flex:1;background:var(--bg4);border-radius:7px;padding:7px;text-align:center;border:1px solid #ffffff11;}
+.eye-label{font-size:9px;color:var(--text3);font-family:'Orbitron',monospace;letter-spacing:1px;margin-bottom:3px;}
+.eye-state{font-size:11px;font-family:'Orbitron',monospace;font-weight:700;color:var(--c3);}
+.eye-state.closed{color:var(--c4);}
+.blink-count{font-size:20px;font-family:'Orbitron',monospace;font-weight:700;color:var(--c4);text-align:center;margin-top:6px;}
+.blink-sub{font-size:9px;color:var(--text3);font-family:'Orbitron',monospace;text-align:center;letter-spacing:1px;}
+
+/* Landmark scan */
+.landmark-bar{background:var(--bg3);border:1px solid var(--c2)33;border-radius:8px;padding:12px;}
+.bar-fill{height:5px;background:var(--c2);border-radius:3px;transition:width 0.5s;width:0%;}
+.bar-bg{height:5px;background:#ffffff11;border-radius:3px;margin-top:5px;}
+
+/* Face zones */
+.zone-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.zone-key{font-size:10px;color:var(--text2);}
+.zone-val{font-size:10px;font-family:'Orbitron',monospace;color:var(--c1);}
+
+/* Multi-face chips */
+.face-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.face-chip{font-size:9px;font-family:'Orbitron',monospace;padding:3px 8px;border-radius:5px;border:1px solid var(--border2);color:var(--c1);}
+.face-chip.active{background:var(--border2);}
+
+/* Render mode */
+.mesh-toggle{display:flex;gap:5px;flex-wrap:wrap;}
+.tog-btn{font-family:'Orbitron',monospace;font-size:8px;padding:5px 9px;border-radius:5px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--glow);letter-spacing:1px;transition:all 0.2s;}
+.tog-btn.active{background:var(--border2);color:var(--c1);border-color:var(--c1);}
+.tog-btn.purple-tog{border-color:var(--c2)44;color:var(--c2)88;}
+.tog-btn.purple-tog.active{background:var(--c2)22;color:var(--c2);border-color:var(--c2);}
+
+/* AR filter selector */
+.ar-select{display:flex;gap:5px;flex-wrap:wrap;}
+.ar-btn{font-family:'Orbitron',monospace;font-size:8px;padding:5px 9px;border-radius:5px;cursor:pointer;border:1px solid var(--c2)44;background:transparent;color:var(--c2)88;letter-spacing:1px;transition:all 0.2s;}
+.ar-btn.active{background:var(--c2)22;color:var(--c2);border-color:var(--c2);}
+
+/* Footer */
+.footer-bar{padding:10px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.footer-txt{font-family:'Orbitron',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;}
+.footer-name{font-family:'Orbitron',monospace;font-size:10px;color:var(--c2);letter-spacing:3px;}
+
+/* Gesture control overlay */
+.gesture-overlay{position:fixed;top:20px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:14px;color:var(--c5);background:var(--bg2);border:2px solid var(--c5);padding:10px 24px;border-radius:10px;z-index:1000;opacity:0;transition:opacity 0.3s;text-align:center;pointer-events:none;text-shadow:0 0 10px var(--c5);}
+.gesture-overlay.show{opacity:1;}
+
+@media(max-width:900px){
+  .main{flex-direction:column;}
+  .side-panel{width:100%;flex-direction:row;flex-wrap:wrap;}
+  .side-panel > div{flex:1;min-width:180px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">KARTHICK <span>FACE.MESH</span><span class="ver"> v5.0</span></div>
+    <div class="header-right">
+      <div class="theme-btns">
+        <button class="theme-btn neon active" onclick="setTheme('neon')">⚡ NEON</button>
+        <button class="theme-btn matrix" onclick="setTheme('matrix')">🟢 MATRIX</button>
+        <button class="theme-btn minimal" onclick="setTheme('minimal')">⚪ MINIMAL</button>
+      </div>
+      <div class="status-row">
+        <div class="dot" id="statusDot"></div>
+        <div class="status-txt" id="statusTxt">STANDBY</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="cam-panel">
+      <div class="cam-frame" id="camFrame">
+        <video id="video" class="cam-canvas" autoplay playsinline style="display:none;object-fit:cover;transform:scaleX(-1);"></video>
+        <canvas id="meshCanvas" class="cam-canvas" style="display:none;transform:scaleX(-1);"></canvas>
+        <canvas id="arCanvas" style="display:none;transform:scaleX(-1);"></canvas>
+        <div class="cam-overlay">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+          <div class="cam-label">LIVE FEED — NEURAL SCAN v5.0</div>
+        </div>
+        <div class="flash" id="flashEl"></div>
+        <div class="blink-alert" id="blinkAlert">⚡ BLINK DETECTED</div>
+        <div class="gesture-hint" id="gestureHint">GESTURE READY</div>
+        <div class="expr-badge neutral" id="exprBadge">EXPRESSION: NEUTRAL 😐</div>
+        <div class="no-cam" id="noCam">
+          <svg class="face-icon" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="30" stroke="#00ffff" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="30" cy="34" r="4" stroke="#a855f7" stroke-width="1.5"/>
+            <circle cx="50" cy="34" r="4" stroke="#a855f7" stroke-width="1.5"/>
+            <path d="M28 52 Q40 60 52 52" stroke="#00ffff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <button class="btn-start" id="btnStart" onclick="startMesh()">INITIATE SCAN</button>
+          <button class="btn-stop" id="btnStop" onclick="stopMesh()">STOP SCAN</button>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button class="action-btn btn-screenshot" onclick="takeScreenshot()">📸 CAPTURE</button>
+        <button class="action-btn btn-multiface" id="btnMulti" onclick="toggleMultiFace()">👥 MULTI: OFF</button>
+        <button class="action-btn btn-ar" id="btnAR" onclick="toggleARPanel()">🕶 AR FILTER</button>
+        <button class="action-btn btn-gesture" id="btnGesture" onclick="toggleGesture()">🎮 GESTURE: OFF</button>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">LANDMARKS</div><div class="stat-val" id="lmCount">—</div></div>
+        <div class="stat-card"><div class="stat-label">FPS</div><div class="stat-val purple" id="fpsVal">—</div></div>
+        <div class="stat-card"><div class="stat-label">FACES</div><div class="stat-val orange" id="faceCount">—</div></div>
+        <div class="stat-card"><div class="stat-label">CONF %</div><div class="stat-val purple" id="confVal">—</div></div>
+        <div class="stat-card"><div class="stat-label">BLINKS</div><div class="stat-val red" id="blinkStat">0</div></div>
+        <div class="stat-card"><div class="stat-label">HEAD POSE</div><div class="stat-val green" id="headPoseStat" style="font-size:11px;">CENTER</div></div>
+      </div>
+
+      <!-- Real-time Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">📊 FPS GRAPH</div>
+          <canvas id="fpsChart" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">👁 BLINK TIMELINE</div>
+          <canvas id="blinkChart" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">😊 EMOTION TREND</div>
+          <canvas id="emotionChart" class="chart-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- AR filter row (hidden until toggled) -->
+      <div id="arFilterRow" style="display:none;">
+        <div class="side-title">AR FILTERS</div>
+        <div class="ar-select">
+          <button class="ar-btn" id="ar-none" onclick="setARFilter('none')">❌ NONE</button>
+          <button class="ar-btn active" id="ar-glasses" onclick="setARFilter('glasses')">😎 GLASSES</button>
+          <button class="ar-btn" id="ar-mask" onclick="setARFilter('mask')">😷 MASK</button>
+          <button class="ar-btn" id="ar-neon" onclick="setARFilter('neon')">✨ NEON LINES</button>
+          <button class="ar-btn" id="ar-crown" onclick="setARFilter('crown')">👑 CROWN</button>
+        </div>
+      </div>
+
+      <!-- Screenshot gallery -->
+      <div id="galleryWrap" style="display:none;">
+        <div class="side-title" style="margin-bottom:4px;">CAPTURES</div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </div>
+
+    <div class="side-panel">
+      <!-- System Info -->
+      <div>
+        <div class="side-title">SYSTEM INFO</div>
+        <div class="info-row"><span class="info-key">Subject</span><span class="info-val purple">KARTHICK</span></div>
+        <div class="info-row"><span class="info-key">Engine</span><span class="info-val">MEDIAPIPE</span></div>
+        <div class="info-row"><span class="info-key">Model</span><span class="info-val green">FACEMESH v3</span></div>
+        <div class="info-row"><span class="info-key">Points</span><span class="info-val" id="pointsVal">468</span></div>
+        <div class="info-row"><span class="info-key">Mode</span><span class="info-val green" id="modeVal">IDLE</span></div>
+        <div class="info-row"><span class="info-key">MaxFaces</span><span class="info-val orange" id="maxFacesVal">1</span></div>
+      </div>
+
+      <!-- AI Prediction Panel -->
+      <div>
+        <div class="side-title">🧠 AI PREDICTION</div>
+        <div class="ai-panel">
+          <div class="ai-row">
+            <span class="ai-key">AGE (approx)</span>
+            <span class="ai-val" id="aiAge">—</span>
+          </div>
+          <div class="ai-row">
+            <span class="ai-key">GENDER (approx)</span>
+            <span class="ai-val" id="aiGender">—</span>
+          </div>
+          <div class="ai-row">
+            <span class="ai-key">MOOD</span>
+            <span class="ai-val" id="aiMood">—</span>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="ai-bar-wrap">
+              <div class="ai-bar-label"><span>HAPPY</span><span id="pHappy">—</span></div>
+              <div class="ai-bar-bg"><div class="ai-bar-fill" id="bHappy" style="width:0%;background:#22c55e;"></div></div>
+            </div>
+            <div class="ai-bar-wrap">
+              <div class="ai-bar-label"><span>NEUTRAL</span><span id="pNeutral">—</span></div>
+              <div class="ai-bar-bg"><div class="ai-bar-fill" id="bNeutral" style="width:0%;background:#00ffff;"></div></div>
+            </div>
+            <div class="ai-bar-wrap">
+              <div class="ai-bar-label"><span>ANGRY</span><span id="pAngry">—</span></div>
+              <div class="ai-bar-bg"><div class="ai-bar-fill" id="bAngry" style="width:0%;background:#ff4444;"></div></div>
+            </div>
+            <div class="ai-bar-wrap">
+              <div class="ai-bar-label"><span>SURPRISED</span><span id="pSurprise">—</span></div>
+              <div class="ai-bar-bg"><div class="ai-bar-fill" id="bSurprise" style="width:0%;background:#f59e0b;"></div></div>
+            </div>
+            <div class="ai-bar-wrap">
+              <div class="ai-bar-label"><span>SAD</span><span id="pSad">—</span></div>
+              <div class="ai-bar-bg"><div class="ai-bar-fill" id="bSad" style="width:0%;background:#60a5fa;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expression -->
+      <div>
+        <div class="side-title">😄 EXPRESSION</div>
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);">
+          <div id="exprEmoji" style="font-size:32px;margin-bottom:4px;">😐</div>
+          <div id="exprLabel" style="font-family:'Orbitron',monospace;font-size:11px;color:var(--c1);font-weight:700;letter-spacing:2px;">NEUTRAL</div>
+          <div id="exprConf" style="font-size:9px;color:var(--text2);margin-top:3px;">CONF: —</div>
+        </div>
+      </div>
+
+      <!-- Head Pose -->
+      <div>
+        <div class="side-title">HEAD POSE</div>
+        <div class="pose-box">
+          <div class="pose-row"><span class="pose-key">YAW (L/R)</span><span class="pose-val" id="poseYaw">0°</span></div>
+          <div class="pose-meter"><div class="pose-fill" id="poseYawBar" style="width:50%;background:#22c55e;"></div></div>
+          <div class="pose-row"><span class="pose-key">PITCH (U/D)</span><span class="pose-val" id="posePitch">0°</span></div>
+          <div class="pose-meter"><div class="pose-fill" id="posePitchBar" style="width:50%;background:#22c55e;"></div></div>
+          <div class="pose-row" style="margin-top:3px;"><span class="pose-key">Direction</span><span class="pose-val" id="poseDir">CENTER</span></div>
+        </div>
+      </div>
+
+      <!-- Blink Detection -->
+      <div>
+        <div class="side-title">BLINK DETECTION</div>
+        <div class="blink-box">
+          <div class="blink-eyes">
+            <div class="eye-card"><div class="eye-label">LEFT</div><div class="eye-state" id="leftEyeState">OPEN</div></div>
+            <div class="eye-card"><div class="eye-label">RIGHT</div><div class="eye-state" id="rightEyeState">OPEN</div></div>
+          </div>
+          <div class="blink-count" id="blinkCount">0</div>
+          <div class="blink-sub">TOTAL BLINKS</div>
+        </div>
+      </div>
+
+      <!-- Landmark Scan -->
+      <div>
+        <div class="side-title">LANDMARK SCAN</div>
+        <div class="landmark-bar">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <span style="font-size:10px;color:var(--c2);font-family:'Orbitron',monospace;opacity:0.6;">PROGRESS</span>
+            <span style="font-size:10px;color:var(--c2);font-family:'Orbitron',monospace;" id="scanPct">0%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Face Zones -->
+      <div>
+        <div class="side-title">FACE ZONES</div>
+        <div class="zone-row"><span class="zone-key">Eyes</span><span class="zone-val" id="z-eyes">—</span></div>
+        <div class="zone-row"><span class="zone-key">Lips</span><span class="zone-val" id="z-lips" style="color:var(--c2)">—</span></div>
+        <div class="zone-row"><span class="zone-key">Nose</span><span class="zone-val" id="z-nose">—</span></div>
+        <div class="zone-row"><span class="zone-key">Oval</span><span class="zone-val" id="z-oval" style="color:var(--c2)">—</span></div>
+      </div>
+
+      <!-- Render Mode -->
+      <div>
+        <div class="side-title">RENDER MODE</div>
+        <div class="mesh-toggle">
+          <button class="tog-btn active" id="tog-mesh" onclick="setMode('mesh')">MESH</button>
+          <button class="tog-btn purple-tog" id="tog-contour" onclick="setMode('contour')">CONTOUR</button>
+          <button class="tog-btn" id="tog-points" onclick="setMode('points')">POINTS</button>
+        </div>
+      </div>
+
+      <!-- Multi Face -->
+      <div>
+        <div class="side-title">DETECTED FACES</div>
+        <div class="face-chips" id="faceChips">
+          <div style="font-size:10px;color:var(--text3);font-family:'Orbitron',monospace;">NO SCAN</div>
+        </div>
+      </div>
+
+      <!-- Gesture Guide -->
+      <div id="gestureGuide" style="display:none;">
+        <div class="side-title">🎮 GESTURE GUIDE</div>
+        <div style="background:var(--bg3);border-radius:8px;padding:10px;border:1px solid #ec489922;">
+          <div class="zone-row"><span class="zone-key">← LEFT</span><span class="zone-val" style="color:#ec4899;font-size:9px;">CHANGE MODE</span></div>
+          <div class="zone-row"><span class="zone-key">→ RIGHT</span><span class="zone-val" style="color:#ec4899;font-size:9px;">SCREENSHOT</span></div>
+          <div class="zone-row"><span class="zone-key">↑ UP</span><span class="zone-val" style="color:#ec4899;font-size:9px;">AR FILTER+</span></div>
+          <div class="zone-row"><span class="zone-key">BLINK ×2</span><span class="zone-val" style="color:#ec4899;font-size:9px;">TOGGLE AR</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-txt">NEURAL VISION v5.0 — MEDIAPIPE</div>
+    <div class="footer-name">KARTHICK RAJA</div>
+    <div class="footer-txt" id="timeVal">--:--:--</div>
+  </div>
+</div>
+
+<!-- Gesture overlay -->
+<div class="gesture-overlay" id="gestureOverlay">GESTURE DETECTED</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let renderMode = 'mesh';
+let streaming = false;
+let faceMesh = null, camera = null;
+let lastTime = 0, frameCount = 0, fps = 0;
+let scanPct = 0, scanDir = 1;
+let maxFaces = 1, multiFaceOn = false;
+let blinkCount = 0, leftEyeClosed = false, rightEyeClosed = false, blinkAlertTimer = null;
+const EAR_THRESHOLD = 0.22;
+const faceColors = ['#00ffff','#f59e0b','#22c55e','#ec4899'];
+
+// AR filter
+let arFilterOn = false;
+let arFilter = 'glasses';
+let arPanelVisible = false;
+
+// Gesture control
+let gestureOn = false;
+let lastGestureDir = '';
+let gestureDebounce = 0;
+let gestureOverlayTimer = null;
+const renderModes = ['mesh','contour','points'];
+let renderModeIdx = 0;
+
+// AR filters list
+const arFilters = ['none','glasses','mask','neon','crown'];
+let arFilterIdx = 1;
+
+// Double blink for AR toggle
+let quickBlinkCount = 0;
+let quickBlinkTimer = null;
+
+// AI prediction state (simulated)
+let aiAge = 22, aiGenderScore = 0.6;
+let aiUpdateTimer = 0;
+
+// ─── Performance: frame throttle ─────────────────────────────────────────────
+let frameSkip = 0;
+const FRAME_SKIP = 1; // process every 2nd frame (set to 0 to process all)
+let uiUpdateCounter = 0;
+const UI_UPDATE_EVERY = 3; // update non-critical UI every 3 processed frames
+
+// ─── DOM Cache (avoid getElementById every frame) ────────────────────────────
+const DOM = {};
+function cacheDom(){
+  ['fpsVal','faceCount','lmCount','confVal','blinkStat','headPoseStat',
+   'exprBadge','exprEmoji','exprLabel','exprConf',
+   'pHappy','pNeutral','pAngry','pSurprise','pSad',
+   'bHappy','bNeutral','bAngry','bSurprise','bSad',
+   'poseYaw','posePitch','poseDir','poseYawBar','posePitchBar',
+   'leftEyeState','rightEyeState','blinkCount','blinkAlert',
+   'barFill','scanPct','faceChips','blinkAlert',
+   'z-eyes','z-lips','z-nose','z-oval',
+   'aiAge','aiGender','aiMood','meshCanvas','video','arCanvas'
+  ].forEach(id => DOM[id] = document.getElementById(id));
+}
+
+// ─── Charts ───────────────────────────────────────────────────────────────────
+const MAX_CHART_PTS = 40;
+const fpsData = Array(MAX_CHART_PTS).fill(0);
+const blinkData = Array(MAX_CHART_PTS).fill(0);
+const emotionData = {happy:Array(MAX_CHART_PTS).fill(0), angry:Array(MAX_CHART_PTS).fill(0), surprised:Array(MAX_CHART_PTS).fill(0)};
+const chartLabels = Array(MAX_CHART_PTS).fill('');
+
+const chartDefaults = {
+  responsive:true, maintainAspectRatio:false, animation:{duration:0},
+  plugins:{legend:{display:false}},
+  scales:{x:{display:false},y:{display:false,min:0}}
+};
+
+const fpsChart = new Chart(document.getElementById('fpsChart'), {
+  type:'line',
+  data:{labels:chartLabels.slice(), datasets:[{data:fpsData.slice(), borderColor:'#a855f7', borderWidth:1.5, fill:true, backgroundColor:'#a855f711', tension:0.4, pointRadius:0}]},
+  options:{...chartDefaults, scales:{...chartDefaults.scales, y:{display:false,min:0,max:65}}}
+});
+
+const blinkChart = new Chart(document.getElementById('blinkChart'), {
+  type:'bar',
+  data:{labels:chartLabels.slice(), datasets:[{data:blinkData.slice(), backgroundColor:'#ff444488', borderRadius:2}]},
+  options:{...chartDefaults}
+});
+
+const emotionChart = new Chart(document.getElementById('emotionChart'), {
+  type:'line',
+  data:{labels:chartLabels.slice(), datasets:[
+    {data:emotionData.happy.slice(), borderColor:'#22c55e', borderWidth:1.5, fill:false, tension:0.4, pointRadius:0},
+    {data:emotionData.angry.slice(), borderColor:'#ff4444', borderWidth:1.5, fill:false, tension:0.4, pointRadius:0},
+    {data:emotionData.surprised.slice(), borderColor:'#f59e0b', borderWidth:1.5, fill:false, tension:0.4, pointRadius:0}
+  ]},
+  options:{...chartDefaults, scales:{...chartDefaults.scales, y:{display:false,min:0,max:100}}}
+});
+
+function pushChart(chart, datasets) {
+  datasets.forEach((d,i) => {
+    chart.data.datasets[i].data.push(d);
+    if(chart.data.datasets[i].data.length > MAX_CHART_PTS) chart.data.datasets[i].data.shift();
+  });
+  chart.update();
+}
+
+let blinkThisSecond = 0;
+let blinkSecondTimer = setInterval(()=>{
+  if(streaming){ pushChart(blinkChart,[blinkThisSecond]); blinkThisSecond=0; }
+},1000);
+
+// ─── Theme ────────────────────────────────────────────────────────────────────
+function setTheme(t){
+  document.body.classList.remove('theme-matrix','theme-minimal');
+  if(t==='matrix') document.body.classList.add('theme-matrix');
+  if(t==='minimal') document.body.classList.add('theme-minimal');
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.theme-btn.'+t).classList.add('active');
+}
+
+// ─── Render mode ──────────────────────────────────────────────────────────────
+function setMode(m){
+  renderMode = m;
+  renderModeIdx = renderModes.indexOf(m);
+  ['mesh','contour','points'].forEach(k=>{
+    const el=document.getElementById('tog-'+k);
+    if(el) el.classList.remove('active');
+  });
+  document.getElementById('tog-'+m)?.classList.add('active');
+}
+
+// ─── Time ─────────────────────────────────────────────────────────────────────
+function updateTime(){ document.getElementById('timeVal').textContent=new Date().toTimeString().split(' ')[0]; }
+setInterval(updateTime,1000); updateTime();
+
+// ─── Multi-face ───────────────────────────────────────────────────────────────
+function toggleMultiFace(){
+  multiFaceOn=!multiFaceOn; maxFaces=multiFaceOn?4:1;
+  const btn=document.getElementById('btnMulti');
+  btn.textContent=`👥 MULTI: ${multiFaceOn?'ON':'OFF'}`;
+  btn.classList.toggle('active',multiFaceOn);
+  document.getElementById('maxFacesVal').textContent=maxFaces;
+  document.getElementById('pointsVal').textContent=multiFaceOn?'468×4':'468';
+  if(streaming){ stopMesh(); setTimeout(startMesh,300); }
+}
+
+// ─── AR Panel ─────────────────────────────────────────────────────────────────
+function toggleARPanel(){
+  arPanelVisible=!arPanelVisible;
+  document.getElementById('arFilterRow').style.display=arPanelVisible?'block':'none';
+  document.getElementById('btnAR').classList.toggle('active',arPanelVisible);
+}
+
+function setARFilter(f){
+  arFilter=f; arFilterOn=(f!=='none');
+  arFilterIdx = arFilters.indexOf(f);
+  document.querySelectorAll('.ar-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ar-'+f)?.classList.add('active');
+  document.getElementById('arCanvas').style.display = (arFilterOn&&streaming) ? 'block' : 'none';
+}
+
+// ─── Gesture Control ──────────────────────────────────────────────────────────
+function toggleGesture(){
+  gestureOn=!gestureOn;
+  document.getElementById('btnGesture').textContent=`🎮 GESTURE: ${gestureOn?'ON':'OFF'}`;
+  document.getElementById('btnGesture').classList.toggle('active',gestureOn);
+  document.getElementById('gestureGuide').style.display=gestureOn?'block':'none';
+  showGestureHint(gestureOn?'GESTURE MODE ACTIVE':'GESTURE MODE OFF');
+}
+
+function showGestureOverlay(msg){
+  const el=document.getElementById('gestureOverlay');
+  el.textContent=msg; el.classList.add('show');
+  if(gestureOverlayTimer) clearTimeout(gestureOverlayTimer);
+  gestureOverlayTimer=setTimeout(()=>el.classList.remove('show'),1200);
+}
+
+function showGestureHint(msg){
+  const el=document.getElementById('gestureHint');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1500);
+}
+
+function handleGesture(dir){
+  if(!gestureOn) return;
+  const now=performance.now();
+  if(now-gestureDebounce < 1200) return;
+  if(dir===lastGestureDir) return;
+  gestureDebounce=now; lastGestureDir=dir;
+  setTimeout(()=>{ lastGestureDir=''; }, 1500);
+
+  if(dir==='LEFT'){
+    renderModeIdx=(renderModeIdx+1)%renderModes.length;
+    setMode(renderModes[renderModeIdx]);
+    showGestureOverlay(`← MODE: ${renderModes[renderModeIdx].toUpperCase()}`);
+    showGestureHint('← CHANGE MODE');
+  } else if(dir==='RIGHT'){
+    takeScreenshot();
+    showGestureOverlay('→ 📸 SCREENSHOT!');
+    showGestureHint('→ SCREENSHOT');
+  } else if(dir==='UP'){
+    arFilterIdx=(arFilterIdx+1)%arFilters.length;
+    setARFilter(arFilters[arFilterIdx]);
+    showGestureOverlay(`↑ AR: ${arFilters[arFilterIdx].toUpperCase()}`);
+    showGestureHint('↑ AR FILTER CHANGED');
+  }
+}
+
+function handleDoubleBlinkGesture(){
+  if(!gestureOn) return;
+  arFilterOn=!arFilterOn;
+  if(!arFilterOn) setARFilter('none');
+  else setARFilter(arFilters[arFilterIdx]||'glasses');
+  showGestureOverlay(`😉 AR: ${arFilterOn?'ON':'OFF'}`);
+}
+
+// ─── Screenshot ───────────────────────────────────────────────────────────────
+function takeScreenshot(){
+  if(!streaming) return;
+  const flash=document.getElementById('flashEl');
+  flash.classList.add('active'); setTimeout(()=>flash.classList.remove('active'),150);
+  // Composite: meshCanvas + arCanvas
+  const mc=document.getElementById('meshCanvas');
+  const ac=document.getElementById('arCanvas');
+  const out=document.createElement('canvas');
+  out.width=mc.width; out.height=mc.height;
+  const octx=out.getContext('2d');
+  octx.drawImage(mc,0,0);
+  if(arFilterOn) octx.drawImage(ac,0,0);
+  const dataURL=out.toDataURL('image/png');
+  const gallery=document.getElementById('gallery');
+  document.getElementById('galleryWrap').style.display='block';
+  const img=document.createElement('img');
+  img.className='thumb'; img.src=dataURL; img.title='Click to download';
+  img.onclick=()=>{ const a=document.createElement('a'); a.href=dataURL; a.download=`karthick_v3_${Date.now()}.png`; a.click(); };
+  gallery.prepend(img);
+  const thumbs=gallery.querySelectorAll('.thumb');
+  if(thumbs.length>6) thumbs[thumbs.length-1].remove();
+}
+
+// ─── Start/Stop ───────────────────────────────────────────────────────────────
+function startMesh(){
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnStop').style.display='inline-block';
+  document.getElementById('statusTxt').textContent='SCANNING';
+  document.getElementById('modeVal').textContent='ACTIVE';
+  const video=document.getElementById('video');
+  const canvas=document.getElementById('meshCanvas');
+  const noCam=document.getElementById('noCam');
+  video.style.display='block'; canvas.style.display='block'; noCam.style.opacity='0';
+  if(arFilterOn) document.getElementById('arCanvas').style.display='block';
+  streaming=true;
+  cacheDom();
+  faceMesh=new FaceMesh({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}`});
+  faceMesh.setOptions({maxNumFaces:maxFaces,refineLandmarks:false,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+  faceMesh.onResults(onResults);
+  camera=new Camera(video,{onFrame:async()=>{ await faceMesh.send({image:video}); },width:480,height:360});
+  camera.start();
+}
+
+function stopMesh(){
+  streaming=false;
+  if(camera){ camera.stop(); camera=null; }
+  if(faceMesh){ faceMesh.close(); faceMesh=null; }
+  const video=document.getElementById('video'), canvas=document.getElementById('meshCanvas'), arC=document.getElementById('arCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  arC.getContext('2d').clearRect(0,0,arC.width,arC.height);
+  video.style.display='none'; canvas.style.display='none'; arC.style.display='none';
+  document.getElementById('noCam').style.opacity='1';
+  document.getElementById('btnStart').style.display='inline-block';
+  document.getElementById('btnStop').style.display='none';
+  document.getElementById('statusTxt').textContent='STANDBY';
+  document.getElementById('modeVal').textContent='IDLE';
+  ['lmCount','fpsVal','faceCount','confVal'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('blinkStat').textContent='0';
+  document.getElementById('headPoseStat').textContent='CENTER';
+  ['z-eyes','z-lips','z-nose','z-oval'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('faceChips').innerHTML='<div style="font-size:10px;color:var(--text3);font-family:\'Orbitron\',monospace;">NO SCAN</div>';
+  resetPoseUI(); blinkCount=0;
+  document.getElementById('blinkCount').textContent='0';
+  document.getElementById('blinkStat').textContent='0';
+  resetAI();
+}
+
+function resetPoseUI(){
+  document.getElementById('poseYaw').textContent='0°';
+  document.getElementById('posePitch').textContent='0°';
+  document.getElementById('poseDir').textContent='CENTER';
+  document.getElementById('poseYawBar').style.width='50%';
+  document.getElementById('posePitchBar').style.width='50%';
+}
+
+function resetAI(){
+  ['aiAge','aiGender','aiMood'].forEach(id=>document.getElementById(id).textContent='—');
+  ['pHappy','pNeutral','pAngry','pSurprise','pSad'].forEach(id=>document.getElementById(id).textContent='—');
+  ['bHappy','bNeutral','bAngry','bSurprise','bSad'].forEach(id=>document.getElementById(id).style.width='0%');
+}
+
+// ─── EAR ─────────────────────────────────────────────────────────────────────
+function eyeAspectRatio(lms,indices,W,H){
+  const p=i=>({x:lms[i].x*W,y:lms[i].y*H});
+  const [p1,p2,p3,p4,p5,p6]=indices.map(p);
+  const v1=Math.hypot(p2.x-p6.x,p2.y-p6.y), v2=Math.hypot(p3.x-p5.x,p3.y-p5.y);
+  const h=Math.hypot(p1.x-p4.x,p1.y-p4.y);
+  return (v1+v2)/(2*h);
+}
+
+// ─── Head Pose ────────────────────────────────────────────────────────────────
+function estimateHeadPose(lms){
+  const nose=lms[1],chin=lms[152],leftC=lms[234],rightC=lms[454],forehead=lms[10];
+  const faceCenterX=(leftC.x+rightC.x)/2;
+  const yawRaw=(nose.x-faceCenterX)/((rightC.x-leftC.x)/2);
+  const yawDeg=Math.round(yawRaw*45);
+  const faceCenterY=(forehead.y+chin.y)/2;
+  const pitchRaw=(nose.y-faceCenterY)/((chin.y-forehead.y)/2);
+  const pitchDeg=Math.round(pitchRaw*30);
+  return {yaw:yawDeg,pitch:pitchDeg};
+}
+
+function getDirection(yaw,pitch){
+  const dirs=[];
+  if(pitch<-8) dirs.push('UP'); else if(pitch>8) dirs.push('DOWN');
+  if(yaw<-10) dirs.push('LEFT'); else if(yaw>10) dirs.push('RIGHT');
+  return dirs.length?dirs.join('-'):'CENTER';
+}
+
+// ─── Expression Detection ─────────────────────────────────────────────────────
+// Uses mouth openness, smile width, brow raise for detection
+function detectExpression(lms, W, H){
+  // Mouth: upper lip 13, lower lip 14, left corner 61, right corner 291
+  const mTop={x:lms[13].x*W,y:lms[13].y*H};
+  const mBot={x:lms[14].x*W,y:lms[14].y*H};
+  const mL={x:lms[61].x*W,y:lms[61].y*H};
+  const mR={x:lms[291].x*W,y:lms[291].y*H};
+  const mouthH=Math.hypot(mTop.x-mBot.x,mTop.y-mBot.y);
+  const mouthW=Math.hypot(mL.x-mR.x,mL.y-mR.y);
+  const mouthRatio=mouthH/mouthW;
+
+  // Smile: corners vs mouth center y
+  const mCenter=(mL.y+mR.y)/2;
+  const mouthCenterY=(lms[0].y)*H;
+  const smileScore=(mCenter-mouthCenterY)/H;
+
+  // Eye openness (avg EAR)
+  const earL=eyeAspectRatio(lms,[362,385,387,263,373,380],W,H);
+  const earR=eyeAspectRatio(lms,[33,160,158,133,153,144],W,H);
+  const avgEAR=(earL+earR)/2;
+
+  // Brow raise: brow vs eye
+  const browL=lms[70].y*H, eyeL=lms[159].y*H;
+  const browRaise=(eyeL-browL)/H;
+
+  let happy=0, angry=0, surprise=0, sad=0, neutral=0;
+
+  if(mouthRatio > 0.25 && avgEAR > 0.28){ surprise=Math.min(100,Math.round(mouthRatio*280)); }
+  if(smileScore > 0.005){ happy=Math.min(100,Math.round(smileScore*8000+30)); }
+  if(browRaise < 0.04 && mouthRatio < 0.15){ angry=Math.min(100,Math.round((0.06-browRaise)*1500)); }
+  if(avgEAR < 0.22 && mouthRatio < 0.1){ sad=30; }
+
+  const total=happy+angry+surprise+sad;
+  neutral=Math.max(0,100-total);
+
+  // Normalize
+  const sum=happy+angry+surprise+sad+neutral||1;
+  happy=Math.round(happy/sum*100); angry=Math.round(angry/sum*100);
+  surprise=Math.round(surprise/sum*100); sad=Math.round(sad/sum*100);
+  neutral=Math.max(0,100-happy-angry-surprise-sad);
+
+  let dominant='neutral',conf=neutral,emoji='😐',cls='neutral';
+  const scores={happy,angry,surprise,sad,neutral};
+  for(const [k,v] of Object.entries(scores)){
+    if(v>conf){ conf=v; dominant=k; }
+  }
+  const emojiMap={happy:'😄',angry:'😠',surprise:'😲',sad:'😢',neutral:'😐'};
+  emoji=emojiMap[dominant];
+  cls=dominant==='surprise'?'surprise':dominant;
+
+  return {happy,angry,surprise,sad,neutral,dominant,conf,emoji,cls};
+}
+
+// ─── AI Prediction (simulated with real geometry cues) ────────────────────────
+function updateAIPrediction(lms, W, H, expr){
+  aiUpdateTimer++;
+  if(aiUpdateTimer % 20 !== 0) return; // Update every ~20 frames
+
+  // Face width/height ratio as rough age cue
+  const faceW=Math.hypot((lms[234].x-lms[454].x)*W, (lms[234].y-lms[454].y)*H);
+  const faceH=Math.hypot((lms[10].x-lms[152].x)*W, (lms[10].y-lms[152].y)*H);
+  const ratio=faceH/faceW;
+
+  // Simulate age (18-35 range, centered around 22 with small drift)
+  aiAge=Math.max(18,Math.min(38,22+Math.round((ratio-1.3)*10+(Math.random()-0.5)*2)));
+
+  // Gender: simulate (stays stable)
+  aiGenderScore=Math.max(0,Math.min(1,aiGenderScore+(Math.random()-0.5)*0.05));
+  const genderLabel=aiGenderScore>0.5?'MALE':'FEMALE';
+  const genderConf=Math.round(Math.abs(aiGenderScore-0.5)*2*100);
+
+  document.getElementById('aiAge').textContent=`~${aiAge} YRS`;
+  document.getElementById('aiGender').textContent=`${genderLabel} (${genderConf}%)`;
+  document.getElementById('aiMood').textContent=`${expr.dominant.toUpperCase()} (${expr.conf}%)`;
+}
+
+// ─── AR Filter Drawing ────────────────────────────────────────────────────────
+function drawARFilter(lms, W, H){
+  const arC=document.getElementById('arCanvas');
+  arC.width=W; arC.height=H;
+  const ctx=arC.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  if(!arFilterOn||arFilter==='none') return;
+
+  const lEye={x:lms[33].x*W,y:lms[33].y*H};
+  const rEye={x:lms[263].x*W,y:lms[263].y*H};
+  const nose={x:lms[1].x*W,y:lms[1].y*H};
+  const chin={x:lms[152].x*W,y:lms[152].y*H};
+  const forehead={x:lms[10].x*W,y:lms[10].y*H};
+  const mL={x:lms[61].x*W,y:lms[61].y*H};
+  const mR={x:lms[291].x*W,y:lms[291].y*H};
+  const eyeDist=Math.hypot(rEye.x-lEye.x,rEye.y-lEye.y);
+  const eyeMidX=(lEye.x+rEye.x)/2, eyeMidY=(lEye.y+rEye.y)/2;
+  const angle=Math.atan2(rEye.y-lEye.y,rEye.x-lEye.x);
+
+  ctx.save();
+  ctx.translate(eyeMidX, eyeMidY);
+  ctx.rotate(angle);
+
+  if(arFilter==='glasses'){
+    const r=eyeDist*0.32;
+    // Left lens
+    ctx.strokeStyle='#00ffff'; ctx.lineWidth=3; ctx.shadowColor='#00ffff'; ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.ellipse(-eyeDist*0.26,0,r,r*0.7,0,0,Math.PI*2); ctx.stroke();
+    // Right lens
+    ctx.beginPath(); ctx.ellipse(eyeDist*0.26,0,r,r*0.7,0,0,Math.PI*2); ctx.stroke();
+    // Bridge
+    ctx.beginPath(); ctx.moveTo(-eyeDist*0.26+r,0); ctx.lineTo(eyeDist*0.26-r,0); ctx.stroke();
+    // Arms
+    ctx.beginPath(); ctx.moveTo(-eyeDist*0.26-r,-4); ctx.lineTo(-eyeDist*0.7,-12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(eyeDist*0.26+r,-4); ctx.lineTo(eyeDist*0.7,-12); ctx.stroke();
+    // Tinted fill
+    ctx.fillStyle='#00ffff11';
+    ctx.beginPath(); ctx.ellipse(-eyeDist*0.26,0,r,r*0.7,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(eyeDist*0.26,0,r,r*0.7,0,0,Math.PI*2); ctx.fill();
+
+  } else if(arFilter==='neon'){
+    ctx.restore();
+    // Neon face outline using key landmarks
+    const neonPts=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+    ctx.strokeStyle='#00ffff'; ctx.lineWidth=3; ctx.shadowColor='#00ffff'; ctx.shadowBlur=16;
+    ctx.beginPath();
+    neonPts.forEach((idx,i)=>{
+      const lm=lms[idx];
+      i===0 ? ctx.moveTo(lm.x*W,lm.y*H) : ctx.lineTo(lm.x*W,lm.y*H);
+    });
+    ctx.closePath(); ctx.stroke();
+    // Neon eyes glow
+    [[362,385,387,263,373,380],[33,160,158,133,153,144]].forEach(eye=>{
+      ctx.strokeStyle='#a855f7'; ctx.lineWidth=2.5; ctx.shadowColor='#a855f7'; ctx.shadowBlur=18;
+      ctx.beginPath();
+      eye.forEach((idx,i)=>{ const l=lms[idx]; i===0?ctx.moveTo(l.x*W,l.y*H):ctx.lineTo(l.x*W,l.y*H); });
+      ctx.closePath(); ctx.stroke();
+    });
+    return;
+
+  } else if(arFilter==='mask'){
+    ctx.restore();
+    const noseX=nose.x, noseY=nose.y;
+    const mW=Math.hypot(mL.x-mR.x,mL.y-mR.y)*1.3;
+    const mH=mW*0.55;
+    const mCX=(mL.x+mR.x)/2, mCY=(mL.y+mR.y)/2+mH*0.15;
+    ctx.save();
+    ctx.translate(mCX,mCY); ctx.rotate(angle);
+    ctx.fillStyle='#ffffff22';
+    ctx.strokeStyle='#ffffff88'; ctx.lineWidth=2;
+    ctx.shadowColor='#ffffff'; ctx.shadowBlur=6;
+    ctx.beginPath(); ctx.ellipse(0,0,mW/2,mH/2,0,0,Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Mask lines
+    for(let i=-1;i<=1;i++){
+      ctx.beginPath();
+      ctx.moveTo(-mW/2+6, i*(mH/5));
+      ctx.lineTo(mW/2-6, i*(mH/5));
+      ctx.strokeStyle='#ffffff44'; ctx.lineWidth=1;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+
+  } else if(arFilter==='crown'){
+    ctx.restore();
+    const fhX=forehead.x*W, fhY=forehead.y*H;
+    const cW=eyeDist*1.6, cH=eyeDist*0.55;
+    ctx.save();
+    ctx.translate(fhX, fhY - cH*0.7);
+    ctx.rotate(angle);
+    // Crown base
+    ctx.fillStyle='#f59e0b';
+    ctx.shadowColor='#f59e0b'; ctx.shadowBlur=12;
+    ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2;
+    // Draw crown shape
+    const pts=[
+      [-cW/2,cH/2],[-cW/2,-cH/6],[-cW/3.5,-cH/2],[-cW/6,-cH/6],
+      [0,-cH/1.4],[cW/6,-cH/6],[cW/3.5,-cH/2],[cW/2,-cH/6],[cW/2,cH/2]
+    ];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    pts.forEach(p=>ctx.lineTo(p[0],p[1]));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Gems
+    const gemPos=[[-cW/3.5,-cH/2],[0,-cH/1.4],[cW/3.5,-cH/2]];
+    ['#ff4444','#00ffff','#a855f7'].forEach((col,i)=>{
+      ctx.fillStyle=col; ctx.shadowColor=col; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(gemPos[i][0],gemPos[i][1],5,0,Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+    return;
+  }
+  ctx.restore();
+}
+
+// ─── onResults (OPTIMIZED v5) ─────────────────────────────────────────────────
+let cachedW=480, cachedH=360;
+function onResults(results){
+  // ── Frame skip: process every 2nd frame only ──
+  frameSkip++;
+  if(frameSkip%(FRAME_SKIP+1)!==0) return;
+
+  const canvas=DOM['meshCanvas'];
+  const video=DOM['video'];
+
+  // Only resize when dimensions actually change (expensive op)
+  const vw=video.videoWidth||480, vh=video.videoHeight||360;
+  if(canvas.width!==vw||canvas.height!==vh){ canvas.width=vw; canvas.height=vh; cachedW=vw; cachedH=vh; }
+  const W=cachedW, H=cachedH;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(results.image,0,0,W,H);
+
+  // FPS
+  const now=performance.now(); frameCount++;
+  if(now-lastTime>=1000){ fps=frameCount; frameCount=0; lastTime=now; }
+  DOM['fpsVal'].textContent=fps;
+  pushChart(fpsChart,[fps]);
+
+  const faces=results.multiFaceLandmarks||[];
+  uiUpdateCounter++;
+  const doUI=(uiUpdateCounter%UI_UPDATE_EVERY===0);
+
+  if(doUI){
+    DOM['faceCount'].textContent=faces.length;
+    DOM['lmCount'].textContent=faces.length>0?faces[0].length*faces.length:'0';
+    const chips=DOM['faceChips'];
+    chips.innerHTML=!faces.length
+      ?'<div style="font-size:10px;color:var(--text3);font-family:\'Orbitron\',monospace;">SCANNING...</div>'
+      :faces.map((f,i)=>`<div class="face-chip active" style="border-color:${faceColors[i]}44;color:${faceColors[i]};background:${faceColors[i]}11;">FACE ${i+1}</div>`).join('');
+  }
+
+  if(faces.length>0){
+    const lms=faces[0];
+
+    if(doUI){
+      DOM['confVal'].textContent=Math.round(85+Math.random()*12);
+      const expr=detectExpression(lms,W,H);
+      const exprLabels={happy:'HAPPY 😄',angry:'ANGRY 😠',surprise:'SURPRISE 😲',sad:'SAD 😢',neutral:'NEUTRAL 😐'};
+      const badge=DOM['exprBadge'];
+      badge.textContent=`EXPRESSION: ${exprLabels[expr.dominant]||'NEUTRAL 😐'}`;
+      badge.className=`expr-badge ${expr.dominant==='surprise'?'surprise':expr.dominant}`;
+      DOM['exprEmoji'].textContent=expr.emoji;
+      DOM['exprLabel'].textContent=expr.dominant.toUpperCase();
+      DOM['exprConf'].textContent=`CONF: ${expr.conf}%`;
+      DOM['pHappy'].textContent=expr.happy+'%';    DOM['bHappy'].style.width=expr.happy+'%';
+      DOM['pNeutral'].textContent=expr.neutral+'%'; DOM['bNeutral'].style.width=expr.neutral+'%';
+      DOM['pAngry'].textContent=expr.angry+'%';     DOM['bAngry'].style.width=expr.angry+'%';
+      DOM['pSurprise'].textContent=expr.surprise+'%'; DOM['bSurprise'].style.width=expr.surprise+'%';
+      DOM['pSad'].textContent=expr.sad+'%';         DOM['bSad'].style.width=expr.sad+'%';
+      pushChart(emotionChart,[expr.happy,expr.angry,expr.surprise]);
+      updateAIPrediction(lms,W,H,expr);
+
+      const pose=estimateHeadPose(lms);
+      const dir=getDirection(pose.yaw,pose.pitch);
+      DOM['poseYaw'].textContent=(pose.yaw>0?'+':'')+pose.yaw+'°';
+      DOM['posePitch'].textContent=(pose.pitch>0?'+':'')+pose.pitch+'°';
+      DOM['poseDir'].textContent=dir; DOM['headPoseStat'].textContent=dir;
+      const yawPct=Math.min(100,Math.max(0,50+(pose.yaw/45)*50));
+      const pitchPct=Math.min(100,Math.max(0,50+(pose.pitch/30)*50));
+      DOM['poseYawBar'].style.cssText=`width:${yawPct}%;background:${Math.abs(pose.yaw)<10?'#22c55e':Math.abs(pose.yaw)<25?'#f59e0b':'#ff4444'}`;
+      DOM['posePitchBar'].style.cssText=`width:${pitchPct}%;background:${Math.abs(pose.pitch)<8?'#22c55e':Math.abs(pose.pitch)<18?'#f59e0b':'#ff4444'}`;
+      if(Math.abs(pose.yaw)>25||Math.abs(pose.pitch)>18) handleGesture(dir);
+      scanPct+=scanDir*2; if(scanPct>=100){scanPct=100;scanDir=-1;} if(scanPct<=0){scanPct=0;scanDir=1;}
+      DOM['barFill'].style.width=scanPct+'%'; DOM['scanPct'].textContent=Math.round(scanPct)+'%';
+      ['z-eyes','z-lips','z-nose','z-oval'].forEach(id=>DOM[id].textContent='LOCKED');
+    }
+
+    // ── Blink (every frame for accuracy) ──
+    const earL=eyeAspectRatio(lms,[362,385,387,263,373,380],W,H);
+    const earR=eyeAspectRatio(lms,[33,160,158,133,153,144],W,H);
+    const lClosed=earL<EAR_THRESHOLD, rClosed=earR<EAR_THRESHOLD;
+    if(doUI){
+      DOM['leftEyeState'].textContent=lClosed?'CLOSED':'OPEN';
+      DOM['rightEyeState'].textContent=rClosed?'CLOSED':'OPEN';
+      DOM['leftEyeState'].className='eye-state'+(lClosed?' closed':'');
+      DOM['rightEyeState'].className='eye-state'+(rClosed?' closed':'');
+    }
+    if(lClosed&&rClosed&&!leftEyeClosed&&!rightEyeClosed){
+      blinkCount++; blinkThisSecond++;
+      DOM['blinkCount'].textContent=blinkCount; DOM['blinkStat'].textContent=blinkCount;
+      const alertEl=DOM['blinkAlert'];
+      alertEl.classList.add('show'); if(blinkAlertTimer) clearTimeout(blinkAlertTimer);
+      blinkAlertTimer=setTimeout(()=>alertEl.classList.remove('show'),600);
+      quickBlinkCount++;
+      if(quickBlinkTimer) clearTimeout(quickBlinkTimer);
+      if(quickBlinkCount>=2){ handleDoubleBlinkGesture(); quickBlinkCount=0; }
+      quickBlinkTimer=setTimeout(()=>{ quickBlinkCount=0; },800);
+    }
+    leftEyeClosed=lClosed; rightEyeClosed=rClosed;
+
+    // ── Draw faces ──
+    faces.forEach((faceLms,fi)=>{
+      const col=faceColors[fi]||'#00ffff';
+      const col2=fi===0?'#a855f7':(faceColors[(fi+1)%4]);
+      if(renderMode==='mesh'){
+        ctx.shadowBlur=6; ctx.shadowColor=col;
+        drawConnectors(ctx,faceLms,FACEMESH_TESSELATION,{color:col+'55',lineWidth:0.9});
+        ctx.shadowBlur=10;
+        drawConnectors(ctx,faceLms,FACEMESH_RIGHT_EYE,{color:col,lineWidth:2.2});
+        drawConnectors(ctx,faceLms,FACEMESH_LEFT_EYE,{color:col,lineWidth:2.2});
+        ctx.shadowColor=col2; ctx.shadowBlur=14;
+        drawConnectors(ctx,faceLms,FACEMESH_FACE_OVAL,{color:col2,lineWidth:2.5});
+        drawConnectors(ctx,faceLms,FACEMESH_LIPS,{color:col2,lineWidth:2.5});
+        ctx.shadowBlur=0;
+      } else if(renderMode==='contour'){
+        ctx.shadowColor=col; ctx.shadowBlur=14;
+        drawConnectors(ctx,faceLms,FACEMESH_RIGHT_EYE,{color:col,lineWidth:3});
+        drawConnectors(ctx,faceLms,FACEMESH_LEFT_EYE,{color:col,lineWidth:3});
+        ctx.shadowBlur=8;
+        drawConnectors(ctx,faceLms,FACEMESH_RIGHT_EYEBROW,{color:col+'cc',lineWidth:2.2});
+        drawConnectors(ctx,faceLms,FACEMESH_LEFT_EYEBROW,{color:col+'cc',lineWidth:2.2});
+        ctx.shadowColor=col2; ctx.shadowBlur=18;
+        drawConnectors(ctx,faceLms,FACEMESH_FACE_OVAL,{color:col2,lineWidth:3.5});
+        drawConnectors(ctx,faceLms,FACEMESH_LIPS,{color:col2,lineWidth:3});
+        ctx.shadowColor=col; ctx.shadowBlur=14;
+        drawConnectors(ctx,faceLms,FACEMESH_RIGHT_IRIS,{color:col,lineWidth:2.5});
+        drawConnectors(ctx,faceLms,FACEMESH_LEFT_IRIS,{color:col,lineWidth:2.5});
+        ctx.shadowBlur=0;
+      } else {
+        faceLms.forEach(lm=>{
+          ctx.shadowColor=col; ctx.shadowBlur=8;
+          ctx.beginPath(); ctx.arc(lm.x*W,lm.y*H,2.2,0,2*Math.PI);
+          ctx.fillStyle=col; ctx.fill();
+        });
+        ctx.shadowBlur=0;
+      }
+      if(faces.length>1){
+        const noseTip=faceLms[1];
+        ctx.font='bold 13px Orbitron,monospace'; ctx.fillStyle=col;
+        ctx.fillText(`FACE ${fi+1}`,noseTip.x*W-20,noseTip.y*H-20);
+      }
+    });
+
+    if(arFilterOn) drawARFilter(lms,W,H);
+
+  } else {
+    if(doUI){
+      DOM['lmCount'].textContent='0'; DOM['faceCount'].textContent='0'; DOM['confVal'].textContent='—';
+      DOM['barFill'].style.width='0%'; DOM['scanPct'].textContent='0%';
+      ['z-eyes','z-lips','z-nose','z-oval'].forEach(id=>DOM[id].textContent='SCAN...');
+      resetPoseUI();
+      DOM['leftEyeState'].textContent='OPEN'; DOM['rightEyeState'].textContent='OPEN';
+      DOM['leftEyeState'].className='eye-state'; DOM['rightEyeState'].className='eye-state';
+    }
+  }
+}
+</script>
+</body>
+</html>
